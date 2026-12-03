@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="page-header__inner">
+        <p class="eyebrow">Team workspace</p>
+        <h1>Project Pulse</h1>
+        <p class="page-subtitle">A clear view of what contributors are working on and what needs attention.</p>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Your team</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+        </div>
+        <p id="project-state" class="state-message" role="status" aria-live="polite">Loading projects…</p>
+        <div id="project-list" class="project-list dashboard" role="list" aria-label="Project list"></div>
+      </section>
+    </main>
+
+    <template id="project-card-template">
+      <article class="project-card" role="listitem" tabindex="0">
+        <div class="card-heading">
+          <h3 class="project-name"></h3>
+          <p class="project-owner"><span class="field-label">Owner</span><span class="owner-value"></span></p>
+        </div>
+        <div class="project-meta">
+          <p class="meta-field"><span class="field-label">Status</span><span class="badge status-badge"></span></p>
+          <p class="meta-field"><span class="field-label">Priority</span><span class="badge priority-badge"></span></p>
+        </div>
+        <div class="activity">
+          <h4>Recent activity</h4>
+          <p class="activity-value"></p>
+        </div>
+      </article>
+    </template>
+
+    <script>
+      const state = document.querySelector("#project-state");
+      const projectList = document.querySelector("#project-list");
+      const cardTemplate = document.querySelector("#project-card-template");
+
+      const fieldText = (value) => {
+        if (typeof value !== "string" && typeof value !== "number") return "Not provided";
+        const text = String(value).trim();
+        return text || "Not provided";
+      };
+
+      const statusTone = (value) => {
+        const status = value.trim().toLowerCase();
+        if (["on track", "complete", "completed"].includes(status)) return "positive";
+        if (["at risk", "blocked", "delayed"].includes(status)) return "attention";
+        return "informative";
+      };
+
+      const priorityTone = (value) => {
+        const priority = value.trim().toLowerCase();
+        if (priority === "high" || priority === "urgent") return "attention";
+        if (priority === "low") return "positive";
+        return "informative";
+      };
+
+      const renderProject = (project) => {
+        const card = cardTemplate.content.firstElementChild.cloneNode(true);
+        const name = fieldText(project?.name);
+        const owner = fieldText(project?.owner);
+        const statusText = fieldText(project?.status);
+        const priorityText = fieldText(project?.priority);
+
+        card.querySelector(".project-name").textContent = name;
+        card.querySelector(".owner-value").textContent = owner;
+        card.querySelector(".status-badge").textContent = statusText;
+        card.querySelector(".status-badge").classList.add(`badge--${statusTone(statusText)}`);
+        card.querySelector(".priority-badge").textContent = priorityText;
+        card.querySelector(".priority-badge").classList.add(`badge--${priorityTone(priorityText)}`);
+        card.querySelector(".activity-value").textContent = fieldText(project?.recentActivity);
+        return card;
+      };
+
+      const showError = () => {
+        state.textContent = "Projects couldn’t be loaded. Please try again later.";
+        state.classList.add("state-message--error");
+      };
+
+      fetch("project-data.json")
+        .then((response) => {
+          if (!response.ok) throw new Error("Project data request failed");
+          return response.json();
+        })
+        .then((data) => {
+          if (!data || !Array.isArray(data.projects)) throw new Error("Project data has an invalid format");
+          if (data.projects.length === 0) {
+            state.textContent = "No projects to show yet.";
+            state.classList.add("state-message--empty");
+            return;
+          }
+          const cards = data.projects.map(renderProject);
+          projectList.replaceChildren(...cards);
+          state.remove();
+        })
+        .catch(showError);
+    </script>
+  </body>
+</html>

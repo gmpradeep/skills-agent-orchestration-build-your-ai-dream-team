@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor onboarding",
+      "owner": "Mona",
+      "status": "On track",
+      "recentActivity": "Reviewed the first-run setup and clarified the local development steps.",
+      "priority": "High"
+    },
+    {
+      "name": "Accessibility improvements",
+      "owner": "Jordan",
+      "status": "In progress",
+      "recentActivity": "Updated keyboard navigation and checked color contrast on key screens.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Documentation refresh",
+      "owner": "Priya",
+      "status": "At risk",
+      "recentActivity": "Collected contributor feedback; the review pass is still in progress.",
+      "priority": "High"
+    },
+    {
+      "name": "Release readiness",
+      "owner": "Alex",
+      "status": "Planned",
+      "recentActivity": "Next up: confirm release notes and coordinate the final smoke check.",
+      "priority": "Low"
+    }
+  ]
+}
