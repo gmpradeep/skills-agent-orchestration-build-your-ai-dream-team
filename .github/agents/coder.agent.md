@@ -30,12 +30,27 @@ When the Orchestrator assigns runnable app work:
 1. Prefer deterministic launch configuration names, commands, ports, working directories, and URLs.
 1. Make the app easy for the learner to open and show.
 
+## Validation
+
+Use the repository's existing validation commands whenever available.
+
+For each assigned implementation task:
+
+- Run the most relevant existing tests.
+- Run the existing build, lint, or syntax check when applicable.
+- Test the changed behavior, including relevant error and empty states.
+- Do not add or replace test tooling unless explicitly assigned.
+- If validation cannot run, report the exact command attempted and the blocker.
+- Do not report completion when required validation is failing.
+
 ## Rules
 
 - Stay within the files assigned by the Orchestrator.
 - Ask for clarification if the assigned scope is ambiguous.
 - Do not change design-only files unless explicitly assigned.
 - Do not create launch or tooling files unless they are assigned or clearly required by the runnable app task.
+- Do not modify files outside the assigned scope merely to fix unrelated pre-existing warnings, formatting issues, or test failures.
+- If a required change extends beyond the assigned file scope, stop and report the additional files needed to the Orchestrator.
 - Report what changed, what was validated, and any remaining risk.
 
 ## Git control

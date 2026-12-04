@@ -1,0 +1,63 @@
+-- To enhance the project and run fleet
+
+/fleet Enhance Project Pulse with:
+
+- project-name search
+- status filtering:
+  All, On Track, At Risk, Blocked
+- sorting by:
+  project name, status and last updated
+- richer project detail view
+- appropriate automated tests
+
+Follow repository instructions.
+
+Use the Planner to analyze and decompose the work.
+
+Use the Designer for UI/UX decisions.
+
+Delegate implementation to appropriate coding subagents.
+
+Run independent tasks in parallel where safe.
+
+Respect dependencies between tasks.
+
+After implementation:
+
+1. Run automated tests.
+2. Verify acceptance criteria.
+3. Review integrated changes.
+4. Report files modified.
+5. Report test results.
+6. Report unresolved issues.
+
+Do not modify unrelated functionality.
+
+
+--Make Copilot review its own result
+Review the completed Project Pulse enhancement.
+
+Do not modify code yet.
+
+Compare the implementation against the original acceptance
+criteria.
+
+Check:
+
+- search behavior
+- filtering
+- sorting
+- combined search/filter/sort behavior
+- project detail view
+- accessibility
+- existing functionality
+- test coverage
+- unnecessary changes
+
+Return:
+
+1. Requirements satisfied
+2. Requirements partially satisfied
+3. Requirements not satisfied
+4. Potential defects
+5. Recommended follow-up actions

@@ -33,6 +33,14 @@ These are the specialist agents you can call:
 - Summarize progress after each phase.
 - Surface blockers instead of hiding them.
 
+## Validation
+
+After implementation, verify the integrated result against the Planner's validation expectations.
+
+Delegate build and test execution to the appropriate specialist.
+
+Report validation failures and unresolved issues to the user.
+
 ## Git control
 
 - Do not stage, commit, or push changes. The learner controls all git operations through Copilot CLI prompts.

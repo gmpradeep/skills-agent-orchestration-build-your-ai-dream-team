@@ -5,28 +5,44 @@
       "owner": "Mona",
       "status": "On track",
       "recentActivity": "Reviewed the first-run setup and clarified the local development steps.",
-      "priority": "High"
+      "priority": "High",
+      "lastUpdated": "2026-12-03T15:20:00Z",
+      "summary": "Make the first contribution experience clear and welcoming for new contributors.",
+      "milestone": "Publish the revised onboarding guide",
+      "nextStep": "Ask two new contributors to test the setup instructions."
     },
     {
       "name": "Accessibility improvements",
       "owner": "Jordan",
       "status": "In progress",
       "recentActivity": "Updated keyboard navigation and checked color contrast on key screens.",
-      "priority": "Medium"
+      "priority": "Medium",
+      "lastUpdated": "2026-12-02T11:45:00Z",
+      "summary": "Improve keyboard access and clarity across the most-used product screens.",
+      "milestone": "Complete the core-screen accessibility review",
+      "nextStep": "Test the updated flows with a screen reader."
     },
     {
       "name": "Documentation refresh",
       "owner": "Priya",
       "status": "At risk",
       "recentActivity": "Collected contributor feedback; the review pass is still in progress.",
-      "priority": "High"
+      "priority": "High",
+      "lastUpdated": "2026-12-01T16:10:00Z",
+      "summary": "Refresh contributor documentation so guidance matches current workflows.",
+      "milestone": "Finish the documentation review",
+      "nextStep": "Resolve outstanding reviewer feedback and confirm owners."
     },
     {
       "name": "Release readiness",
       "owner": "Alex",
       "status": "Planned",
       "recentActivity": "Next up: confirm release notes and coordinate the final smoke check.",
-      "priority": "Low"
+      "priority": "Low",
+      "lastUpdated": "2026-11-28T09:00:00Z",
+      "summary": "Coordinate release notes and final checks before the next team release.",
+      "milestone": "Complete release readiness review",
+      "nextStep": "Confirm the release-note draft and schedule the smoke check."
     }
   ]
 }
