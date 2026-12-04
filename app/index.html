@@ -24,13 +24,31 @@
             <h2 id="projects-heading">Projects</h2>
           </div>
         </div>
+        <form id="project-controls" class="project-controls" role="search" aria-label="Find and sort projects" hidden>
+          <label for="project-search">Search project names</label>
+          <input id="project-search" name="search" type="search" autocomplete="off">
+          <label for="status-filter">Filter by status</label>
+          <select id="status-filter" name="status">
+            <option value="all">All statuses</option>
+            <option value="on-track">On Track</option>
+            <option value="at-risk">At Risk</option>
+            <option value="blocked">Blocked</option>
+          </select>
+          <label for="project-sort">Sort projects</label>
+          <select id="project-sort" name="sort">
+            <option value="name">Name</option>
+            <option value="status">Status</option>
+            <option value="lastUpdated">Last updated</option>
+          </select>
+        </form>
         <p id="project-state" class="state-message" role="status" aria-live="polite">Loading projects…</p>
-        <div id="project-list" class="project-list dashboard" role="list" aria-label="Project list"></div>
+        <div id="project-list" class="project-list dashboard" role="list" aria-label="Project list" aria-busy="true"></div>
+        <button id="retry-load" type="button" hidden>Try loading projects again</button>
       </section>
     </main>
 
     <template id="project-card-template">
-      <article class="project-card" role="listitem" tabindex="0">
+      <article class="project-card" role="listitem">
         <div class="card-heading">
           <h3 class="project-name"></h3>
           <p class="project-owner"><span class="field-label">Owner</span><span class="owner-value"></span></p>
@@ -43,13 +61,38 @@
           <h4>Recent activity</h4>
           <p class="activity-value"></p>
         </div>
+        <button class="details-button" type="button">View project details</button>
       </article>
     </template>
+
+    <dialog id="project-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-summary">
+      <div class="dialog-heading">
+        <h2 id="dialog-title"></h2>
+        <button id="dialog-close" type="button">Close</button>
+      </div>
+      <p id="dialog-summary"></p>
+      <dl>
+        <dt>Owner</dt><dd id="dialog-owner"></dd>
+        <dt>Status</dt><dd id="dialog-status"></dd>
+        <dt>Priority</dt><dd id="dialog-priority"></dd>
+        <dt>Last updated</dt><dd id="dialog-updated"></dd>
+        <dt>Milestone</dt><dd id="dialog-milestone"></dd>
+        <dt>Next step</dt><dd id="dialog-next-step"></dd>
+        <dt>Recent activity</dt><dd id="dialog-activity"></dd>
+      </dl>
+    </dialog>
 
     <script>
       const state = document.querySelector("#project-state");
       const projectList = document.querySelector("#project-list");
       const cardTemplate = document.querySelector("#project-card-template");
+      const controls = document.querySelector("#project-controls");
+      const searchInput = document.querySelector("#project-search");
+      const statusFilter = document.querySelector("#status-filter");
+      const sortSelect = document.querySelector("#project-sort");
+      const retryButton = document.querySelector("#retry-load");
+      const projectDialog = document.querySelector("#project-dialog");
+      let projects = [];
 
       const fieldText = (value) => {
         if (typeof value !== "string" && typeof value !== "number") return "Not provided";
@@ -57,18 +100,78 @@
         return text || "Not provided";
       };
 
+      const normalizedStatus = (value) => fieldText(value).toLowerCase();
+
       const statusTone = (value) => {
-        const status = value.trim().toLowerCase();
+        const status = normalizedStatus(value);
         if (["on track", "complete", "completed"].includes(status)) return "positive";
         if (["at risk", "blocked", "delayed"].includes(status)) return "attention";
         return "informative";
       };
 
       const priorityTone = (value) => {
-        const priority = value.trim().toLowerCase();
+        const priority = fieldText(value).toLowerCase();
         if (priority === "high" || priority === "urgent") return "attention";
         if (priority === "low") return "positive";
         return "informative";
+      };
+
+      const formatDate = (value) => {
+        const date = new Date(value);
+        if (!Number.isFinite(date.getTime())) return "Not provided";
+        return new Intl.DateTimeFormat(undefined, {
+          dateStyle: "medium",
+          timeStyle: "short"
+        }).format(date);
+      };
+
+      const statusMatchesFilter = (project, filter) => {
+        const status = normalizedStatus(project.status);
+        if (filter === "on-track") return ["on track", "complete", "completed"].includes(status);
+        if (filter === "at-risk") return ["at risk", "delayed"].includes(status);
+        if (filter === "blocked") return status === "blocked";
+        return true;
+      };
+
+      const getVisibleProjects = () => {
+        const query = searchInput.value.trim().toLocaleLowerCase();
+        const visibleProjects = projects.filter((project) => {
+          const matchesName = fieldText(project.name).toLocaleLowerCase().includes(query);
+          return matchesName && statusMatchesFilter(project, statusFilter.value);
+        });
+        const sortBy = sortSelect.value;
+        visibleProjects.sort((first, second) => {
+          let comparison;
+          if (sortBy === "lastUpdated") {
+            const firstTime = Date.parse(first.lastUpdated);
+            const secondTime = Date.parse(second.lastUpdated);
+            const firstValid = Number.isFinite(firstTime);
+            const secondValid = Number.isFinite(secondTime);
+            if (firstValid !== secondValid) return firstValid ? -1 : 1;
+            comparison = firstValid ? secondTime - firstTime : 0;
+          } else {
+            comparison = fieldText(first[sortBy]).localeCompare(fieldText(second[sortBy]), undefined, {
+              sensitivity: "base"
+            });
+          }
+          return comparison || fieldText(first.name).localeCompare(fieldText(second.name), undefined, {
+            sensitivity: "base"
+          });
+        });
+        return visibleProjects;
+      };
+
+      const populateDialog = (project) => {
+        document.querySelector("#dialog-title").textContent = fieldText(project.name);
+        document.querySelector("#dialog-summary").textContent = fieldText(project.summary);
+        document.querySelector("#dialog-owner").textContent = fieldText(project.owner);
+        document.querySelector("#dialog-status").textContent = fieldText(project.status);
+        document.querySelector("#dialog-priority").textContent = fieldText(project.priority);
+        document.querySelector("#dialog-updated").textContent = formatDate(project.lastUpdated);
+        document.querySelector("#dialog-milestone").textContent = fieldText(project.milestone);
+        document.querySelector("#dialog-next-step").textContent = fieldText(project.nextStep);
+        document.querySelector("#dialog-activity").textContent = fieldText(project.recentActivity);
+        projectDialog.showModal();
       };
 
       const renderProject = (project) => {
@@ -85,31 +188,66 @@
         card.querySelector(".priority-badge").textContent = priorityText;
         card.querySelector(".priority-badge").classList.add(`badge--${priorityTone(priorityText)}`);
         card.querySelector(".activity-value").textContent = fieldText(project?.recentActivity);
+        card.querySelector(".details-button").setAttribute("aria-label", `View details for ${name}`);
+        card.querySelector(".details-button").addEventListener("click", () => populateDialog(project));
         return card;
       };
 
+      const renderProjects = () => {
+        const visibleProjects = getVisibleProjects();
+        projectList.replaceChildren(...visibleProjects.map(renderProject));
+        if (visibleProjects.length === 0) {
+          state.textContent = projects.length === 0
+            ? "No projects to show yet."
+            : "No projects match your search and status filter.";
+          state.classList.add("state-message--empty");
+        } else {
+          state.textContent = `Showing ${visibleProjects.length} of ${projects.length} projects.`;
+          state.classList.remove("state-message--empty");
+        }
+      };
+
       const showError = () => {
+        projectList.replaceChildren();
+        projectList.setAttribute("aria-busy", "false");
+        controls.hidden = true;
+        retryButton.hidden = false;
         state.textContent = "Projects couldn’t be loaded. Please try again later.";
         state.classList.add("state-message--error");
       };
 
-      fetch("project-data.json")
-        .then((response) => {
-          if (!response.ok) throw new Error("Project data request failed");
-          return response.json();
-        })
-        .then((data) => {
-          if (!data || !Array.isArray(data.projects)) throw new Error("Project data has an invalid format");
-          if (data.projects.length === 0) {
-            state.textContent = "No projects to show yet.";
-            state.classList.add("state-message--empty");
-            return;
-          }
-          const cards = data.projects.map(renderProject);
-          projectList.replaceChildren(...cards);
-          state.remove();
-        })
-        .catch(showError);
+      const loadProjects = () => {
+        retryButton.hidden = true;
+        state.classList.remove("state-message--error", "state-message--empty");
+        state.textContent = "Loading projects…";
+        projectList.setAttribute("aria-busy", "true");
+        projectList.replaceChildren();
+        fetch("project-data.json")
+          .then((response) => {
+            if (!response.ok) throw new Error("Project data request failed");
+            return response.json();
+          })
+          .then((data) => {
+            if (!data || !Array.isArray(data.projects)) throw new Error("Project data has an invalid format");
+            projects = data.projects.filter((project) => project && typeof project === "object" && !Array.isArray(project));
+            controls.hidden = false;
+            projectList.setAttribute("aria-busy", "false");
+            renderProjects();
+          })
+          .catch(showError);
+      };
+
+      controls.addEventListener("submit", (event) => event.preventDefault());
+      searchInput.addEventListener("input", renderProjects);
+      statusFilter.addEventListener("change", renderProjects);
+      sortSelect.addEventListener("change", renderProjects);
+      retryButton.addEventListener("click", loadProjects);
+      document.querySelector("#dialog-close").addEventListener("click", () => projectDialog.close());
+      projectDialog.addEventListener("click", (event) => {
+        if (event.target === projectDialog) projectDialog.close();
+      });
+
+      loadProjects();
     </script>
   </body>
 </html>
